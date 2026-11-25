@@ -62,7 +62,7 @@ function OverviewStateSingleton:ungroup(focused_address)
 			)
 
 			if not should_follow then
-				hl.dispatch(hl.dsp.window.bring_to_top({ window = w }))
+				hl.dispatch(hl.dsp.focus({window = w}))
 			end
 		end
 
