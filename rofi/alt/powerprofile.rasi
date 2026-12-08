@@ -34,7 +34,7 @@ window {
     anchor:                      center;
     fullscreen:                  false;
     width:                       200px;
-    x-offset:                    -100px;
+    x-offset:                    100px;
     y-offset:                    0px;
 
     enabled:                     true;
