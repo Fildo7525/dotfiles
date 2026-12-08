@@ -9,8 +9,8 @@ waybar_tooltip()
 	done
 }
 
-text=$(df -h /home | tail -1 | awk '{print $5 " "}')
-alt=$(df -h /home | tail -1 | awk '{print $4 " / " $2 " "}')
+text=$(df -h /home | tail -1 | awk '{print $5 "  "}')
+alt=$(df -h /home | tail -1 | awk '{print $4 " / " $2 "  "}')
 tooltip=$(df -h | sed -z 's/\n/\\n/g')
 
 printf '{"text":"%s","alt":"%s","tooltip":"%s","class":"disk","percentage":"%s"}\n' "$text" "$alt" "$tooltip" "$alt"
