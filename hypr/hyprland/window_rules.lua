@@ -68,3 +68,14 @@ hl.window_rule({
 	workspace = "9",
 })
 
+hl.window_rule({
+	name = "keyboard-rgb-control-move",
+	match = {
+		-- Detected using `hyprctl clients`.
+		class = "legionaura-gui",
+	},
+
+	monitor = "eDP-1",
+	workspace = "11",
+})
+

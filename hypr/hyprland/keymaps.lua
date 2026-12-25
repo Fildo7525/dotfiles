@@ -214,6 +214,7 @@ hl.bind(mainMod('R'), hl.dsp.submap("resize"))
 		-- 	inactive_border = "rgba(595959aa)",
 		-- },
 hl.define_submap("resize", function()
+-- Keybinds further down will be global again...
 
 	-- Set repeating binds for resizing the active window.
 	hl.bind("l", hl.dsp.window.resize({ x = 20, y = 0, relative = true}), { repeating = true })
@@ -237,4 +238,16 @@ end
 
 hl.bind(mainMod({"SHIFT", "backslash"}), function() clear_notifications() end)
 
--- Keybinds further down will be global again...
+hl.bind(mainMod("Escape"), function()
+	local workspaces = hl.get_workspaces()
+
+	for _, ws in ipairs(workspaces) do
+		if ws.id and ws.id == 11 then
+			hl.dispatch(hl.dsp.focus({ workspace =  "11"}))
+			return
+		end
+	end
+
+	hl.dispatch(hl.dsp.exec_cmd("legionaura-gui"))
+end)
+

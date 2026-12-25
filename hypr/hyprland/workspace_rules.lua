@@ -7,7 +7,12 @@ local rules = {
 		monitor = "eDP-1",
 		name = "",
 		run = "spotify-launcher",
-	}
+	},
+	[11] = {
+		monitor = "eDP-1",
+		name = "",
+		run = "legionaura-gui"
+	},
 }
 
 --- @param workspace HL.Workspace
