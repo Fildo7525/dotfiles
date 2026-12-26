@@ -59,18 +59,21 @@
 			"actions": [
 				{
 					"label": "",
+					"type": "toggle",
 					"command": "pactl set-source-mute @DEFAULT_SOURCE@ toggle",
-					"type": "toggle"
+					"update-command": "pactl get-source-mute @DEFAULT_SOURCE@ | grep -q yes && echo true || echo false"
 				},
 				{
 					"label": "",
-					"active": true,
-					"command": "sh -c '[ \"$(nmcli radio wifi)\" = \"enabled\" ] && nmcli radio wifi off || nmcli radio wifi on'",
-					"update-command": "sh -c '[[ \"$(nmcli r wifi)\" = \"enabled\" ]] && echo true || echo false'"
+					"type": "toggle",
+					"command": "[ $SWAYNC_TOGGLE_STATE = true ] && nmcli radio wifi on || nmcli radio wifi off",
+					"update-command": "[ $(nmcli radio wifi) = enabled ] && echo true || echo false"
 				},
 				{
 					"label": "",
-					"command": "~/.local/bin/kitty --title \"bluetui\" ~/.cargo/bin/bluetui & swaync-client -t"
+					"type": "toggle",
+					"command": "[ $SWAYNC_TOGGLE_STATE = true ] && bluetoothctl power on || bluetoothctl power off",
+					"update-command": "bluetoothctl show | grep -q 'Powered: yes' && echo true || echo false"
 				},
 				{
 					"label": "󰝚",
@@ -78,7 +81,7 @@
 				},
 				{
 					"label": "",
-					"command": "sh -c 'shutdown now'"
+					"command": "shutdown now"
 				}
 			]
 		}

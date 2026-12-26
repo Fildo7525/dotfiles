@@ -337,8 +337,15 @@ trough {
 	background: @overlay0;
 }
 
+.widget-buttons-grid>flowbox>flowboxchild>button.active,
 .widget-buttons-grid>flowbox>flowboxchild>button.toggle:checked {
-	background: @overlay0;
+	background: @green;
+	color: @base;
+}
+
+.widget-buttons-grid>flowbox>flowboxchild:nth-child(1)>button.toggle:checked {
+	background: @red;
+	color: @base;
 }
 
 /* Volume widget */
