@@ -1,29 +1,40 @@
+# Config relating to git
 git:
-  # Array of diff renderers. Each entry has the following format:
-
-  # The type of diff renderer. One of: 'stdinFilter' (default) | 'extDiff'
-  # | 'rawGit'
-  type: "rawGit"
-  # A name for the diff renderer, shown in the notification when cycling
-  # renderers. If not set, the name is derived from the first word of the
-  # renderer command.
-  name: ""
-  # Value of the --color arg in the git diff command. Only used for type
-  # 'stdinFilter'. Some renderers want this to be set to 'always' and some
-  # want it set to 'never'.
-  colorArg: "always"
-  # The command to use for rendering diffs. This is either a stdinFilter or
-  # an external diff command, depending on the type field; not applicable if
-  # the type is 'rawGit'.
-  # e.g.
-  # diff-so-fancy
-  # delta --dark --paging=never
-  # ydiff -p cat
-  # difft --color=always
-  command: ""
-  # Extra arguments (array of strings) passed to the git command. Only
-  # applicable if the type is 'rawGit'.
-  args: []
+  # Array of diff renderers. If it is empty, lazygit uses its builtin renderer.
+  # Each entry has the following format:
+  #
+  #   # The type of diff renderer. One of: 'stdinFilter' (default) | 'extDiff'
+  #   # | 'rawGit' | 'builtin'
+  #   type: "stdinFilter"
+  #
+  #   # A name for the diff renderer, shown in the notification when cycling
+  #   # renderers. If not set, the name is derived from the first word of the
+  #   # renderer command.
+  #   name: ""
+  #
+  #   # Value of the --color arg in the git diff command. Only used for type
+  #   # 'stdinFilter'. Some renderers want this to be set to 'always' and some
+  #   # want it set to 'never'.
+  #   colorArg: "always"
+  #
+  #   # The command to use for rendering diffs. This is either a stdinFilter or
+  #   # an external diff command, depending on the type field; not applicable if
+  #   # the type is 'rawGit' or 'builtin'.
+  #   # e.g.
+  #   # diff-so-fancy
+  #   # delta --dark --paging=never
+  #   # ydiff -p cat
+  #   # difft --color=always
+  #   command: ""
+  #
+  #   # Extra arguments (array of strings) passed to the git command. Only
+  #   # applicable if the type is 'rawGit'.
+  #   args: []
+  #
+  #   # Whether to show line numbers next to the lines of the diff. Only
+  #   # applicable if the type is 'builtin'.
+  #   lineNumbers: false
+  #
   # See https://github.com/jesseduffield/lazygit/blob/master/docs/Custom_DiffRenderers.md
   # for more information.
   diffRenderers: []
@@ -45,14 +56,18 @@ git:
     args: ""
     # The commit message to use for a squash merge commit. Can contain
     # "{{selectedRef}}" and "{{currentBranch}}" placeholders.
+    # If HEAD is detached, "{{currentBranch}}" is the branch being rebased, or
+    # "HEAD" if no rebase is in progress.
     squashMergeMessage: Squash merge {{selectedRef}} into {{currentBranch}}
   # list of branches that are considered 'main' branches, used when displaying
   # commits
   mainBranches:
     - master
     - main
-  # Prefix to use when skipping hooks. E.g. if set to 'WIP', then pre-commit hooks
-  # will be skipped when the commit message starts with 'WIP'
+  # Prefixes to use when skipping hooks. E.g. if set to ['WIP'], then pre-commit
+  # hooks will be skipped when the commit message starts with 'WIP'. The first
+  # entry in the array will be used for the "Commit changes without pre-commit
+  # hook" command.
   skipHookPrefixes:
     - WIP
   # If true, periodically fetch from remote
@@ -78,20 +93,43 @@ git:
   # merge or rebase if you've resolved all conflicts. If false, it won't do either
   # of these things.
   autoStageResolvedConflicts: true
-  # Command used when displaying the current branch git log in the main window
-  branchLogCmd: git log --graph --color=always --abbrev-commit --decorate --date=relative --pretty=medium {{branchName}} --
-  # Commands used to display git log of all branches in the main window, they will
-  # be cycled in order of appearance (array of strings)
-  # - "git log --graph --all --color=always --abbrev-commit --decorate --date=relative
-  allBranchesLogCmds:
-    - git log --graph --all --color=always --abbrev-commit --decorate --date=relative  --pretty=medium
-    - "git log --graph --all --color=always --abbrev-commit --decorate --date=relative --pretty=format:'%C(yellow)%h %C(auto)%d %C(cyan)%an%C(reset): %s'"
+  # The logs that the main window shows for the branch, remote branch or tag that
+  # is selected in its panel. With more than one, `|` and `\` cycle through them.
+  # Each entry has the following format:
+  #
+  #   # A name for the log, shown in the title of the main view.
+  #   name: ""
+  #
+  #   # The command that prints the log. In git.branchLogs, '{{branchName}}'
+  #   # stands for the selected branch, remote branch or tag. Without a
+  #   # command, lazygit shows the log itself, with the commit graph of the
+  #   # commits panel.
+  #   customLogCommand: ""
+  #
+  #   # Whether long lines of the log wrap. Turn this off for a log with a
+  #   # graph, because a line that wraps breaks up the graph. Only for a
+  #   # customLogCommand; the lines of lazygit's own log never wrap.
+  #   wrapLines: true
+  #
+  #   # If true, lazygit's own log follows only the first parent of each
+  #   # merge commit, as git log --first-parent does. In the log of a branch
+  #   # that other branches were merged into, it shows the merge commits, but
+  #   # not the commits that they brought in. Not for a customLogCommand.
+  #   firstParent: false
+  branchLogs:
+    - {}
+  # The logs of all branches that the status panel shows in the main window; they
+  # are cycled in order of appearance. The entries have the same format as those
+  # of branchLogs.
+  allBranchesLogs:
+    - {}
   # If true, git diffs are rendered with the `--ignore-all-space` flag, which
   # ignores whitespace changes. Can be toggled from within Lazygit with
   # `<ctrl+w>`.
   ignoreWhitespaceInDiffView: false
   # The number of lines of context to show around each diff hunk. Can be changed
-  # from within Lazygit with the `{` and `}` keys.
+  # from within Lazygit with the `{` and `}` keys. The `&` key toggles between
+  # this and showing whole files.
   diffContextSize: 3
   # The threshold for considering a file to be renamed, in percent. Can be changed
   # from within Lazygit with the `(` and `)` keys.
@@ -111,7 +149,7 @@ git:
   parseEmoji: false
   # Config for showing the log in the commits view
   log:
-    # One of: 'date-order' | 'author-date-order' | 'topo-order' | 'default'
+    # One of: 'date-order' | 'author-date-order' | 'topo-order'
     # 'topo-order' makes it easier to read the git log graph, but commits may not
     # appear chronologically. See https://git-scm.com/docs/
     #
@@ -124,9 +162,22 @@ git:
     # Can be toggled from within lazygit with `Log menu -> Show git graph`
     # (`<ctrl+l>` in the commits window by default).
     showGraph: always
-    # displays the whole git graph by default in the commits view (equivalent to
-    # passing the `--all` argument to `git log`)
+    # Displays the whole git graph by default in the commits view: the commits of
+    # the branches that 'wholeGraphBranches' names, not only those of the
+    # checked-out branch
+    #
+    # Can be toggled from within lazygit with `Log menu -> Show other branches`
+    # (`<ctrl+l>` in the commits window by default).
     showWholeGraph: false
+    # Which branches the whole git graph shows besides the checked-out branch.
+    # One of: 'upstream' | 'local' | 'localAndUpstreams' | 'localAndRemote' | 'all'
+    # 'upstream' is the upstream of the checked-out branch, 'localAndUpstreams' the
+    # local branches and their upstreams, and 'all' the local and remote branches
+    # and the tags.
+    #
+    # Can be changed from within Lazygit with `Log menu -> Which other branches to
+    # show` (`<ctrl+l>` in the commits window by default).
+    wholeGraphBranches: all
   # How branches are sorted in the local branches view.
   # One of: 'date' (default) | 'recency' | 'alphabetical'
   # Can be changed from within Lazygit with the Sort Order menu (`s`) in the
@@ -138,8 +189,9 @@ git:
   # remote branches panel.
   remoteBranchSortOrder: date
   # When copying commit hashes to the clipboard, truncate them to this length. Set
-  # to 40 to disable truncation.
+  # to 0 to disable truncation.
   truncateCopiedCommitHashesTo: 12
+# Config relating to the Lazygit UI
 gui:
   # Custom icons for filenames and file extensions
   # See https://github.com/jesseduffield/lazygit/blob/master/docs/Config.md#custom-files-icon--color
@@ -179,14 +231,9 @@ gui:
   # If true, switch to a different worktree without confirmation when checking out
   # a branch that is checked out in that worktree
   skipSwitchWorktreeOnCheckoutWarning: false
-  # Fraction of the total screen width to use for the left side section. You may
-  # want to pick a small number (e.g. 0.2) if you're using a narrow screen, so
-  # that you can see more of the main section.
-  # Number from 0 to 1.0.
-  sidePanelWidth: 0.3333
   # If true, increase the height of the focused side window; creating an accordion
   # effect.
-  expandFocusedSidePanel: true
+  expandFocusedSidePanel: false
   # The weight of the expanded side panel, relative to the other panels. 2 means
   # twice as tall as the other panels. Only relevant if `expandFocusedSidePanel`
   # is true.
@@ -234,7 +281,7 @@ gui:
   # If true, hunk selection mode will be enabled by default when focusing a diff.
   useHunkModeInDiffView: true
   # One of 'auto' (default) | 'en' | 'zh-CN' | 'zh-TW' | 'pl' | 'nl' | 'ja' | 'ko'
-  # | 'ru' | 'pt'
+  # | 'ru' | 'pt' | 'es'
   language: auto
   # Format used when displaying time e.g. commit time.
   # Uses Go's time format syntax: https://pkg.go.dev/time#Time.Format
@@ -276,7 +323,7 @@ gui:
     # Default: 'blue' if the terminal has a dark background, or a suitable RGB blue
     # computed from the background color if it is light.
     # See https://github.com/jesseduffield/lazygit/blob/master/docs/Config.md#highlighting-the-selected-line
-    selectedLineBgColor: [ '#0040ca']
+    selectedLineBgColor: ['#0040ca']
     # Background color of selected line when view doesn't have focus.
     # Default: a suitable RGB grey computed from the terminal's background color.
     inactiveViewSelectedLineBgColor: []
@@ -332,6 +379,12 @@ gui:
   fileTreeSortCaseSensitive: true
   # If true, show the number of lines changed per file in the Files view
   showNumstatInFilesView: false
+  # If true, the Files view shows the files with unstaged changes and the files
+  # with staged changes in two separate sections. A file that has both appears in
+  # both sections.
+  # The main view then shows only the changes of the selected row's section, so
+  # 'splitDiff' doesn't apply to the Files view.
+  separateStagedAndUnstagedFiles: false
   # If true, show a random tip in the command log when Lazygit starts
   showRandomTip: true
   # If true, show the command log
@@ -354,11 +407,11 @@ gui:
   # 'detailed' connects the lines to the commit circles, and shows exactly where
   # branches fork off and merge. It draws the graph with the git branch drawing
   # symbols (U+F5D0 to U+F60D), so it needs a terminal that draws these itself:
-  # kitty, Ghostty, WezTerm (nightly builds), Contour, or VS Code's terminal with
-  # GPU acceleration. Other terminals need a font that contains them, such as
+  # kitty, Ghostty, Rex, WezTerm (nightly builds), Contour, or VS Code's terminal
+  # with GPU acceleration. Other terminals need a font that contains them, such as
   # https://github.com/rbong/flog-symbols.
   # 'auto' uses 'detailed' if lazygit recognizes the terminal as one that draws
-  # these symbols (kitty and Ghostty), and 'classic' otherwise.
+  # these symbols (kitty, Ghostty and Rex), and 'classic' otherwise.
   commitGraphStyle: auto
   # Length of author name in (non-expanded) commits view. 2 means show initials
   # only.
@@ -434,9 +487,16 @@ worktree:
 # Periodic update checks
 update:
   # One of: 'prompt' (default) | 'background' | 'never'
+  # 'prompt': check for updates regularly, and remind you when there is one.
+  # 'background': like 'prompt', but if lazygit was installed from one of our
+  # release archives, install updates without asking.
+  # 'never': check for updates, and show a note in the bottom-right corner when
+  # there is one, but don't remind you of it. To turn off the checks, set 'days'
+  # to 0.
   method: prompt
-  # Period in days between update checks
-  days: 14
+  # Period in days between update checks. Set it to 0 to turn off the checks; you
+  # can still check for an update with 'u' in the status panel.
+  days: 1
 # Background refreshes
 refresher:
   # File/submodule refresh interval in seconds.
@@ -458,20 +518,20 @@ quitOnTopLevelReturn: false
 # copying to clipboard, etc
 os:
   # Command for editing a file. Should contain "{{filename}}".
-  edit: 'nvim {{filename}}'
+  edit: "nvim {{filename}}"
   # Command for editing a file at a given line number. Should contain
   # "{{filename}}", and may optionally contain "{{line}}".
-  editAtLine: 'nvim +{{line}} {{filename}}'
+  editAtLine: "nvim +{{line}} {{filename}}"
   # Same as EditAtLine, except that the command needs to wait until the window is
   # closed.
   editAtLineAndWait: ""
   # Whether lazygit suspends until an edit process returns
   editInTerminal: true
   # For opening a directory in an editor
-  openDirInEditor: 'nvim {{dir}}'
+  openDirInEditor: "nvim {{dir}}"
   # A built-in preset that sets all of the above settings. Supported presets are
   # defined in the getPreset function in editor_presets.go.
-  editPreset: 'nvim'
+  editPreset: "nvim"
   # Command for opening a file, as if the file is double-clicked. Should contain
   # "{{filename}}", but doesn't support "{{line}}".
   open: ""
@@ -515,77 +575,78 @@ keybinding:
     setAuthor: A
     addCoAuthor: c
   branches:
-    addForkRemote: F
-    checkoutBranchByName: c
-    checkoutPreviousBranch: '-'
-    copyPullRequestURL: <ctrl+y>
     createPullRequest: o
-    createTag: T
-    fastForward: f
-    fetchRemote: f
-    forceCheckoutBranch: F
-    mergeIntoCurrentBranch: M
-    moveCommitsToNewBranch: "N"
+    viewPullRequestOptions: O
     openPullRequestInBrowser: G
-    pushTag: P
+    copyPullRequestURL: <ctrl+y>
+    checkoutBranchByName: c
+    forceCheckoutBranch: F
+    checkoutPreviousBranch: '-'
     rebaseBranch: r
     renameBranch: R
-    setUpstream: u
-    sortOrder: s
+    mergeIntoCurrentBranch: M
+    moveCommitsToNewBranch: "N"
     viewGitFlowOptions: i
-    viewPullRequestOptions: O
+    fastForward: f
+    createTag: T
+    pushTag: P
+    setUpstream: u
+    fetchRemote: f
+    addForkRemote: F
+    sortOrder: s
+    toggleShowInGraph: e
   commits:
-    amendToCommit: A
-    checkoutCommit: <space>
-    cherryPickCopy: C
-    copyCommitAttributeToClipboard: "y"
-    createFixupCommit: F
-    markCommitAsBaseForRebase: B
-    markCommitAsFixup: f
-    moveDownCommit: [<ctrl+j>, <alt-down>]
-    moveUpCommit: [<ctrl+k>, <alt-up>]
-    openInBrowser: o
-    openLogMenu: <ctrl+l>
-    openPullRequestInBrowser: G
-    pasteCommits: V
-    pickCommit: p
+    squashDown: s
     renameCommit: r
     renameCommitWithEditor: R
-    resetCherryPick: <ctrl+r>
-    resetCommitAuthor: a
-    revertCommit: t
-    selectCommitsOfCurrentBranch: '*'
-    setFixupMessage: c
-    squashAboveCommits: S
-    squashDown: s
-    startInteractiveRebase: i
-    tagCommit: T
-    viewBisectOptions: b
     viewResetOptions: g
+    markCommitAsFixup: f
+    setFixupMessage: c
+    createFixupCommit: F
+    squashAboveCommits: S
+    moveDownCommit: [<ctrl+j>, <alt-down>]
+    moveUpCommit: [<ctrl+k>, <alt-up>]
+    amendToCommit: A
+    resetCommitAuthor: a
+    pickCommit: p
+    revertCommit: t
+    cherryPickCopy: C
+    pasteCommits: V
+    markCommitAsBaseForRebase: B
+    tagCommit: T
+    checkoutCommit: <space>
+    resetCherryPick: <ctrl+r>
+    copyCommitAttributeToClipboard: "y"
+    openLogMenu: <ctrl+l>
+    openInBrowser: o
+    openPullRequestInBrowser: G
+    viewBisectOptions: b
+    startInteractiveRebase: i
+    selectCommitsOfCurrentBranch: '*'
   commitFiles:
     checkoutCommitFile: c
   commitMessage:
     commitMenu: <ctrl+o>
   files:
-    amendLastCommit: A
-    collapseAll: '-'
     commitChanges: c
-    commitChangesWithEditor: C
     commitChangesWithoutHook: w
-    confirmDiscard: x
-    copyFileInfoToClipboard: "y"
-    expandAll: =
-    fetch: f
+    amendLastCommit: A
+    commitChangesWithEditor: C
     findBaseCommitForFixup: <ctrl+f>
+    confirmDiscard: x
     ignoreFile: i
-    openMergeOptions: M
-    openStatusFilter: <ctrl+b>
     refreshFiles: r
     stashAllChanges: s
-    toggleStagedAll: a
-    toggleTreeView: '`'
-    viewResetOptions: D
     viewStashOptions: S
+    toggleStagedAll: a
+    viewResetOptions: D
+    fetch: f
+    toggleTreeView: '`'
+    openMergeOptions: M
+    openStatusFilter: <ctrl+b>
+    copyFileInfoToClipboard: "y"
+    collapseAll: '-'
+    expandAll: =
   main:
     prevHunk: [<left>, h]
     nextHunk: [<right>, l]
@@ -594,6 +655,12 @@ keybinding:
     toggleSelectHunk: a
     pickBothHunks: b
     editSelectHunk: E
+    showOriginOfLine: <enter>
+    findMatchingDiffLine: M
+  submodules:
+    init: i
+    update: u
+    bulkMenu: b
   stash:
     popStash: g
     renameStash: r
@@ -602,14 +669,35 @@ keybinding:
     recentRepos: <enter>
     allBranchesLogGraph: a
     allBranchesLogGraphReverse: A
-  submodules:
-    init: i
-    update: u
-    bulkMenu: b
   universal:
+    backspaceWord: <ctrl+backspace>
+    # <alt+delete> on Mac
+    confirm: <enter>
+    confirmInEditor: [<ctrl+enter>, <ctrl+s>]
+    confirmMenu: <enter>
+    confirmSuggestion: <enter>
+    copyToClipboard: <ctrl+o>
+    createPatchOptionsMenu: <ctrl+p>
+    createRebaseOptionsMenu: m
+    cycleDiffRenderers: '|'
+    cycleDiffRenderersReverse: \
+    decreaseContextInDiffView: '{'
+    decreaseRenameSimilarityThreshold: (
+    diffingMenu: [W, <ctrl+e>]
+    edit: e
+    editConfig: <alt+shift+c>
+    executeShellCommand: ':'
+    extrasMenu: '@'
+    filteringMenu: <ctrl+s>
     focusMainView: "0"
+    forwardDeleteWord: <ctrl+delete>
+    goInto: <enter>
     gotoBottom: ['>', <end>]
     gotoTop: [<, <home>]
+    increaseContextInDiffView: '}'
+    increaseRenameSimilarityThreshold: )
+    jumpBack: [<alt+left>, <alt+b>]
+    jumpForward: [<alt+right>, <alt+f>]
     jumpToBlock:
       - "1"
       - "2"
@@ -617,74 +705,47 @@ keybinding:
       - "4"
       - "5"
     jumpToFile: <ctrl+g>
+    moveWordLeft: <ctrl+left>
+    moveWordRight: <ctrl+right>
+    new: "n"
+    newWorktree: w
     nextBlock: [<right>, l, <tab>]
     nextItem: [<down>, j]
     nextMatch: "n"
     nextPage: .
+    nextScreenMode: +
+    nextTab: ']'
+    openDiffTool: <ctrl+t>
+    openFile: o
+    openRecentRepos: <ctrl+r>
+    optionMenu: '?'
     prevBlock: [<left>, h, <backtab>]
     prevItem: [<up>, k]
     prevMatch: "N"
     prevPage: ','
+    prevScreenMode: _
+    prevTab: '['
+    pullFiles: p
+    pushFiles: P
     quit: [q, <ctrl+c>]
     quitWithoutChangingDirectory: Q
     rangeSelectDown: <shift+down>
     rangeSelectUp: <shift+up>
+    redo: Z
+    refresh: R
+    remove: d
     return: [<esc>, <ctrl+e>]
+    scrollDownMain: [<pgdown>, J, <ctrl+d>]
     scrollLeft: H
     scrollRight: L
+    scrollUpMain: [<pgup>, K, <ctrl+u>]
+    select: <space>
+    showCommitMessage: u
     startSearch: /
+    submitEditorText: <enter>
     suspendApp: <ctrl+z>
     togglePanel: <tab>
     toggleRangeSelect: v
-    # <alt+left> on Mac
-    moveWordLeft: <ctrl+left>
-    # <alt+right> on Mac
-    moveWordRight: <ctrl+right>
-    # <alt+backspace> on Mac
-    backspaceWord: <ctrl+backspace>
-    # <alt+delete> on Mac
-    confirm: <enter>
-    confirmMenu: <enter>
-    confirmSuggestion: <enter>
-    forwardDeleteWord: <ctrl+delete>
-    goInto: <enter>
-    optionMenu: '?'
-    select: <space>
-    # <meta+enter> on Mac
-    confirmInEditor: [<ctrl+enter>, <ctrl+s>]
-    createRebaseOptionsMenu: m
-    edit: e
-    executeShellCommand: ':'
-    new: "n"
-    newWorktree: w
-    openFile: o
-    remove: d
-    scrollDownMain: [<pgdown>, J, <ctrl+d>]
-    scrollUpMain: [<pgup>, K, <ctrl+u>]
-    # 'Files' appended for legacy reasons
-    pushFiles: P
-    # 'Files' appended for legacy reasons
-    copyToClipboard: <ctrl+o>
-    createPatchOptionsMenu: <ctrl+p>
-    cycleDiffRenderers: '|'
-    cycleDiffRenderersReverse: \
-    decreaseContextInDiffView: '{'
-    decreaseRenameSimilarityThreshold: (
-    diffingMenu: W
-    editConfig: <alt+shift+c>
-    extrasMenu: '@'
-    filteringMenu: <ctrl+s>
-    increaseContextInDiffView: '}'
-    increaseRenameSimilarityThreshold: )
-    nextScreenMode: +
-    nextTab: ']'
-    openDiffTool: <ctrl+t>
-    openRecentRepos: <ctrl+r>
-    prevScreenMode: _
-    prevTab: '['
-    pullFiles: p
-    redo: Z
-    refresh: R
-    submitEditorText: <enter>
     toggleWhitespaceInDiffView: <ctrl+w>
+    toggleWholeFileInDiffView: '&'
     undo: z
