@@ -24,6 +24,9 @@
 @define-color base #1e1e2e;
 @define-color mantle #181825;
 @define-color crust #11111b;
+
+@define-color mpris-album-art-overlay rgba(0, 0, 0, 0.75);
+@define-color mpris-button-hover rgba(0, 0, 0, 0.70);
 /* NOTIFICATIONS ------------------------------------------------------------------------ */
 
 * {
@@ -441,9 +444,6 @@ trough slider {
 }
 
 /* Music player */
-@define-color mpris-album-art-overlay rgba(0, 0, 0, 0.75);
-@define-color mpris-button-hover rgba(0, 0, 0, 0.70);
-
 .widget-mpris {
 	background: transparent;
 	border-radius: 12px;
