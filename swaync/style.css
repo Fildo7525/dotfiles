@@ -359,6 +359,24 @@ trough {
 	box-shadow: none;
 }
 
+.widget-calendar .day-label,
+.widget-calendar .date-label {
+	margin-bottom: 0;
+}
+
+.widget-calendar .calendar-toggle {
+	background: transparent;
+	border: none;
+	box-shadow: none;
+	border-radius: 8px;
+	margin: 2px 2px 2px 0;
+	padding: 2px 2px;
+}
+
+.widget-calendar .calendar-toggle:hover {
+	background: @overlay1;
+}
+
 /* Week numbers */
 .widget-calendar calendar > grid > label.week-number {
 	background: @overlay1;
