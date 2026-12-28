@@ -25,6 +25,7 @@
 	"widgets": [
 		"label",
 		"buttons-grid",
+		"calendar",
 		"volume",
 		"mpris",
 		"dnd",
@@ -32,28 +33,9 @@
 		"notifications"
 	],
 	"widget-config": {
-		"title": {
-			"text": "Notifications",
-			"clear-all-button": true,
-			"button-text": "Clear all"
-		},
 		"label": {
 			"max-lines": 1,
 			"text": ""
-		},
-		"mpris": {
-			"image-size": 96,
-			"show-album-art": "when-available",
-			"loop-carousel": false
-		},
-		"volume": {
-			"label": "󰕾",
-			"show-per-app": true,
-			"expand-button-label": "󰘖",
-			"collapse-button-label": "󰘕",
-			"icon-size": 24,
-			"show-per-app-icon": true,
-			"show-per-app-label": true
 		},
 		"buttons-grid": {
 			"actions": [
@@ -84,6 +66,33 @@
 					"command": "shutdown now"
 				}
 			]
+		},
+		"calendar": {
+			"show-day-label": false,
+			"show-date-label": true,
+			"show-heading": true,
+			"show-day-names": false,
+			"show-week-numbers": true,
+			"date-format": "%A - %d.%m.%Y"
+		},
+		"volume": {
+			"label": "󰕾",
+			"show-per-app": true,
+			"expand-button-label": "󰘖",
+			"collapse-button-label": "󰘕",
+			"icon-size": 24,
+			"show-per-app-icon": true,
+			"show-per-app-label": true
+		},
+		"mpris": {
+			"image-size": 96,
+			"show-album-art": "when-available",
+			"loop-carousel": false
+		},
+		"title": {
+			"text": "Notifications",
+			"clear-all-button": true,
+			"button-text": "Clear all"
 		}
 	}
 }

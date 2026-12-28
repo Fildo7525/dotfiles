@@ -348,6 +348,40 @@ trough {
 	color: @base;
 }
 
+/* Current date */
+.widget-calendar calendar > grid > label.day-number.today {
+	background: @red;   /* or @red, if your theme defines it */
+	color: @base;
+	border-radius: 8px;
+	box-shadow: none;
+}
+
+/* Week numbers */
+.widget-calendar calendar > grid > label.week-number {
+	background: @overlay1;
+	border-radius: 8px;
+	margin: 2px 4px 2px 0;
+	padding: 2px 6px;
+	opacity: 1;
+}
+
+/* Hovered day */
+.widget-calendar calendar > grid > label.day-number:not(.today):hover {
+	background: @overlay0;
+	border-radius: 8px;
+}
+
+/* Selected day */
+.widget-calendar calendar > grid > label.day-number:not(.today):selected {
+	background: @overlay1;
+	border-radius: 8px;
+	box-shadow: none;
+}
+
+.date-label {
+	font-weight: bold;
+}
+
 /* Volume widget */
 .widget-volume {
 	border-radius: 12px;
