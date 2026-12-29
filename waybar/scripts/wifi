@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-OPERATION=$1
+OPERATION=${1:-toggle}
 enabled_network=s=$(nmcli radio wifi)
 
 case $OPERATION in
@@ -8,17 +8,6 @@ case $OPERATION in
 		# The compared value was checked via notify-send
 		action=$([[ "$enabled_network" == "s=enabled" ]] && echo off || echo on)
 		nmcli radio wifi $action
-		;;
-	wofi)
-		chosen=$(nmcli -t -f IN-USE,SSID,SECURITY,SIGNAL dev wifi list \
-		  | sed 's/^*/ /' \
-		  | wofi --dmenu --prompt "Wi-Fi")
-
-		[ -z "$chosen" ] && exit
-
-		ssid=$(echo "$chosen" | sed 's/^ //' | cut -d: -f1)
-
-		nmcli dev wifi connect "$ssid"
 		;;
 
 	*)
