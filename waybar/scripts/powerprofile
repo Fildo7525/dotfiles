@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+source ~/.config/waybar/scripts/util
+
 input="${1:-exec}"
 profile=$(powerprofilesctl get)
 profiles=("power-saver" "balanced" "performance")
@@ -16,25 +18,13 @@ print_dict() {
 	done
 }
 
-reverse_dir() {
-	local -n dict=$1  # Use nameref to pass the associative array by reference
-
-	declare -A reverse
-
-	echo "("
-	for key in "${!dict[@]}"; do
-		echo "[\"${dict[$key]}\"]=\"$key\""
-	done
-	echo ")"
-}
-
 declare -A profile_options=(
 	["power-saver"]=" Power Saver"
 	["balanced"]=" Balanced"
 	["performance"]="󰊗 Performance"
 )
 
-declare -A reverse_profile_options=$(reverse_dir profile_options)
+declare -A reverse_profile_options=$(reverse_dictionary_kv profile_options)
 
 get_profile_index() {
 	for i in "${!profiles[@]}"; do

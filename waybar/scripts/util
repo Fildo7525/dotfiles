@@ -8,3 +8,15 @@ get_signal() {
 	echo $SIGNAL
 }
 
+reverse_dictionary_kv() {
+	local -n dict=$1  # Use nameref to pass the associative array by reference
+
+	declare -A reverse
+
+	echo "("
+	for key in "${!dict[@]}"; do
+		echo "[\"${dict[$key]}\"]=\"$key\""
+	done
+	echo ")"
+}
+
