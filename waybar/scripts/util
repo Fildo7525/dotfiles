@@ -1,5 +1,16 @@
 #!/usr/bin/env bash
 
+RED_FG="\033[38;5;160m"
+ORANGE_FG="\033[38;5;208m"
+WHITE_FG="\033[38;5;255m"
+GRAY_FG="\033[38;5;244m"
+RESET="\033[0m"
+
+declare -A LOG_LEVELS
+LOG_LEVELS=([ERROR]=0 [WARN]=1 [INFO]=2 [DEBUG]=3)
+
+: "${LOG_LEVEL:=0}"
+
 get_signal() {
 	SIGNAL=$(jq -r \
 		'to_entries[] | select(.value | type == "object" and has("signal")) | "\(.key)\t\(.value.signal)"' \
@@ -18,5 +29,67 @@ reverse_dictionary_kv() {
 		echo "[\"${dict[$key]}\"]=\"$key\""
 	done
 	echo ")"
+}
+
+log() {
+	local module="" colour="" level=""
+
+	while [ $# -gt 0 ]; do
+		case "$1" in
+			-m|--module)
+				module="$2:"
+				shift 2
+				;;
+
+			-c|--color)
+				colour="$2"
+				shift 2
+				;;
+
+			-l|--level)
+				level=$2
+				if [[ $level -gt $LOG_LEVEL ]]; then
+					return 1
+				fi
+
+				shift 2
+				;;
+
+			--)
+				shift;
+				break
+				;;
+
+			*)
+				break
+				;;
+		esac
+	done
+
+	[[ ${LOG_LEVELS[$level]} -gt $LOG_LEVEL ]] && return 0
+
+	if [[ -t 1 ]]; then
+		echo "${colour}[ ${level} ]: $module $*$RESET"
+	else
+		echo "[ ${level} ]: $module $*"
+	fi
+
+	return 0
+}
+
+debug() {
+	log -c "$GRAY_FG" -l "DEBUG" "$@"
+}
+
+info() {
+	log -c "$RESET" -l "INFO" "$@"
+}
+
+warn() {
+	log -c "$ORANGE_FG" -l "WARN" "$@"
+}
+
+error() {
+	log -c "$RED_FG" -l "ERROR" "$@"
 }
 
