@@ -1,31 +1,9 @@
+local log = require("logging")
 
 hl.workspace_rule({
 	workspace = "special:overview",
 	gaps_out = 25,
 })
-
-local function serialize_table(t, name)
-	if type(t) ~= "table" then return tostring(t) end
-
-	local res = {}
-	for k, v in pairs(t) do
-		local key = type(k) == "string" and string.format("[%q]", k) or tostring(k)
-		local val = type(v) == "table" and serialize_table(v) or tostring(v)
-		table.insert(res, string.format("%s=%s", key, val))
-	end
-	return "{" .. table.concat(res, ",") .. "}"
-end
-
-local function error(msg, tag)
-	tag = tag or "[overview] "
-
-	hl.notification.create({
-		text = tag .. msg,
-		timeout = 100000,
-		color = "#a23737",
-	})
-end
-
 
 local OverviewStateSingleton = {}
 
@@ -50,7 +28,6 @@ end
 
 function OverviewStateSingleton:ungroup(focused_address)
 	for _, ws in pairs(self.workspaces) do
-		-- dbg(workspace.name)
 		for _, w in ipairs(ws.windows) do
 			local should_follow = focused_address ~= nil and focused_address == w.address
 			hl.dispatch(
@@ -61,7 +38,7 @@ function OverviewStateSingleton:ungroup(focused_address)
 				})
 			)
 
-			if not should_follow then
+			if should_follow then
 				hl.dispatch(hl.dsp.focus({window = w}))
 			end
 		end
