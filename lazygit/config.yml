@@ -117,13 +117,15 @@ git:
   #   # not the commits that they brought in. Not for a customLogCommand.
   #   firstParent: false
   branchLogs:
-    - {}
-  # The logs of all branches that the status panel shows in the main window; they
-  # are cycled in order of appearance. The entries have the same format as those
-  # of branchLogs.
+    - customLogCommand: git log --graph --color=always --date=relative --pretty=format:"%C(yellow)%h %C(blue)%cn %C(green)%cd%C(auto)%d %Creset%s" {{branchName}} --
+    - customLogCommand: git log --graph --color=always --decorate --date=relative --pretty=full {{branchName}} --
+      wrapLines: false
+
   allBranchesLogs:
-    - {}
-  # If true, git diffs are rendered with the `--ignore-all-space` flag, which
+    - customLogCommand: git log --graph --all --color=always --date=relative --pretty=format:"%C(yellow)%h %C(blue)%cn %C(green)%cd%C(auto)%d %Creset%s"
+    - customLogCommand: git log --graph --all --color=always --decorate --date=relative --pretty=full
+      wrapLines: false
+
   # ignores whitespace changes. Can be toggled from within Lazygit with
   # `<ctrl+w>`.
   ignoreWhitespaceInDiffView: false
@@ -667,8 +669,8 @@ keybinding:
   status:
     checkForUpdate: u
     recentRepos: <enter>
-    allBranchesLogGraph: a
-    allBranchesLogGraphReverse: A
+    allBranchesLogGraph: \
+    allBranchesLogGraphReverse: '|'
   universal:
     backspaceWord: <ctrl+backspace>
     # <alt+delete> on Mac
@@ -679,8 +681,8 @@ keybinding:
     copyToClipboard: <ctrl+o>
     createPatchOptionsMenu: <ctrl+p>
     createRebaseOptionsMenu: m
-    cycleDiffRenderers: '|'
-    cycleDiffRenderersReverse: \
+    cycleDiffRenderers: \
+    cycleDiffRenderersReverse: '|'
     decreaseContextInDiffView: '{'
     decreaseRenameSimilarityThreshold: (
     diffingMenu: [W, <ctrl+e>]
